@@ -19,7 +19,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
   // 📌 NOTE: 🔔 ຟັງຊັນສຳລັບສະແດງ SnackBar ແຈ້ງເຕືອນ ( Toast Message )
   void _showSuccessSnackBar(BuildContext context, String message) {
     ScaffoldMessenger.of(context).hideCurrentSnackBar(); // ປິດອັນເກົ່າກ່ອນ (ຖ້າມີ)
-    ScaffoldMessenger.of(context).showSnackBar(
+    ScaffoldMessenger.of(context).showSnackBar( 
       SnackBar(
         content: Row(
           children: [
@@ -235,10 +235,14 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
   }
 
   // 📌 NOTE: 📦 Pop-up ຟອມເພີ່ມ / ແກ້ໄຂ ສິນຄ້າ
+ // 📌 NOTE: 📦 Pop-up ຟອມເພີ່ມ / ແກ້ໄຂ ສິນຄ້າ
   void showProductForm(BuildContext context, {Product? product}) {
     final provider = Provider.of<MiniMartProvider>(context, listen: false);
     final nameController = TextEditingController(text: product?.name ?? '');
     final priceController = TextEditingController(text: product != null ? product.price.toStringAsFixed(0) : '');
+    
+    // ⚙️ ຕົວແປສຳລັບ Switch ຕັ້ງຄ່າ Pop-up ຄວາມຫວານ (ຄ່າເລີ່ມຕົ້ນດຶງຈາກສິນຄ້າເດີມ ຫຼື false)
+    bool hasOptions = product?.hasOptions ?? false;
 
     String selectedCat = (product != null && provider.categories.contains(product.category))
         ? product.category
@@ -305,6 +309,25 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                         }
                       },
                     ),
+                    const SizedBox(height: 12),
+                    // ⚙️ ປຸ່ມ Switch ສຳລັບຕັ້ງຄ່າ Pop-up ຄວາມຫວານ
+                    Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey.shade400),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: SwitchListTile(
+                        title: const Text('ຕ້ອງການ Pop-up ຄວາມຫວານ', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                        subtitle: const Text('ສຳລັບເຄື່ອງດື່ມ/ກາເຟ', style: TextStyle(fontSize: 12)),
+                        value: hasOptions,
+                        activeColor: AppColors.primary,
+                        onChanged: (bool value) {
+                          setDialogState(() {
+                            hasOptions = value;
+                          });
+                        },
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -324,17 +347,16 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                       name: productName,
                       price: double.tryParse(priceController.text) ?? 0,
                       category: selectedCat,
+                      hasOptions: hasOptions, // 👈 ບັນທຶກຄ່າ hasOptions ທີ່ຕັ້ງຄ່າ
                     );
 
                     if (product == null) {
                       provider.addProduct(newProduct);
                       Navigator.pop(dialogContext);
-                      // 🔔 ສະແດງແຈ້ງເຕືອນ ເພີ່ມສິນຄ້າສຳເລັດ
                       _showSuccessSnackBar(context, 'ເພີ່ມສິນຄ້າ "$productName" ສຳເລັດແລ້ວ!');
                     } else {
                       provider.updateProduct(newProduct);
                       Navigator.pop(dialogContext);
-                      // 🔔 ສະແດງແຈ້ງເຕືອນ ແກ້ໄຂສິນຄ້າສຳເລັດ
                       _showSuccessSnackBar(context, 'ອັບເດດສິນຄ້າ "$productName" ສຳເລັດແລ້ວ!');
                     }
                   },

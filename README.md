@@ -1,31 +1,65 @@
-# ☕ Coffee POS System - Project Structure
+1. 🚀 Entry Point
+        lib/main.dart
 
-## 📁 lib/ Overview
+        ໜ້າທີ່: ຟາຍຫຼັກສຳລັບເລີ່ມຕົ້ນການແລ່ນແອັບ (Entry Point), ຕັ້ງຄ່າ Root Widget, ປະກາດໃຊ້ ChangeNotifierProvider ເພື່ອເຊື່ອມຕໍ່ State Management (MiniMartProvider) ກັບທົ່ວທັງແອັບ.
 
-### 1. `main.dart`
-* **ໜ້າທີ່:** ຟາຍເລີ່ມຕົ້ນຂອງແອັບ (Entry Point)
-* **ຄວາມສໍາຄັນ:** ໃຊ້ Setup Provider (`MiniMartProvider`) ແລະ ເປີດ App ດ້ວຍ `MainTabLayout`
+2. 🎨 Constants (ຄ່າຄົງທີ່)
+        lib/constants/app_colors.dart
 
----
+        ໜ້າທີ່: ເກັບຄ່າສີຫຼັກຂອງແອັບ (App Colors) ເຊັ່ນ: ສີຕີມ (Primary Color) ເພື່ອໃຫ້ທຸກໜ້າເອີ້ນໃຊ້ງານໄດ້ສະດວກ ແລະ ມີໂທນສີດຽວກັນ.
 
-### 2. 📁 `screens/` (ໜ້າຈໍທັງໝົດ)
-* **`main_tab_layout.dart`**: ໜ້າ TabBar ຫຼັກດ້ານເທິງ ທີ່ໃຊ້ສັບປ່ຽນ 4 ເມນູ.
-* **`main_dashboard.dart`**: ໜ້າ POS ຂາຍກາເຟ (ມີລາຍການສິນຄ້າ + ຕະລາງຄິດເງິນ).
-* **`product_management_screen.dart`**: ໜ້າຈັດການສິນຄ້າ (ລາຍການສິນຄ້າ, ເພີ່ມ, ແກ້ໄຂ, ລົບ).
-* **`product_crud_page.dart`**: ຟອມຈັດການສິນຄ້າ (Product Form).
-* **`customer_crud_page.dart`**: ຟອມຈັດການລູກຄ້າ (Customer Form).
+3. 📦 Models (ໂຄງສ້າງຂໍ້ມູນ)
+lib/models/models.dart
 
----
+        ໜ້າທີ່: ເກັບຄາລາສ (Classes) ຫຼັກຂອງລະບົບ ໄດ້ແກ່:
 
-### 3. 📁 `providers/` (State Management)
-* **`mini_mart_provider.dart`**: ຟາຍເກັບ/ຈັດການຂໍ້ມູນກາງ ເຊັ່ນ ຂໍ້ມູນລູກຄ້າ ແລະ ສິນຄ້າ.
+        Product: ໂຄງສ້າງຂໍ້ມູນສິນຄ້າ (ຊື່, ລາຄາ, ໝວດໝູ່, ແລະ hasOptions ສຳລັບກຳນົດ Pop-up ຄວາມຫວານ).
 
----
+        CartItem: ໂຄງສ້າງຂໍ້ມູນສິນຄ້າໃນຕະກ້າ (ລວມຈຳນວນ).
 
-### 4. 📁 `constants/` (ຄ່າຄົງທີ່)
-* **`app_colors.dart`**: ຟາຍເກັບສີຫຼັກຂອງແອັບ (ເຊັ່ນ: ສີນ້ຳຕານກາເຟ `AppColors.primary`).
+        Customer: ໂຄງສ້າງຂໍ້ມູນລູກຄ້າ/ສະມາຊິກ (ຊື່, ເບີໂທ, แต້ມສະສົມ).
 
----
+        User: ໂຄງສ້າງຂໍ້ມູນຜູ້ໃຊ້ງານລະບົບ (ລວມເຖິງສິດ Role ເຊັ່ນ admin ຫຼື staff).
 
-### 5. 📁 `models/` (ໂຄງສ້າງຂໍ້ມູນ)
-* **`models.dart`**: ເກັບ Class ຂໍ້ມູນ ເຊັ່ນ `Product`, `Customer`.
+4. 🧠 Providers (ການຈັດການ State ແລະ ຕາຈິກຂອງແອັບ)
+        lib/providers/mini_mart_provider.dart
+
+        ໜ້າທີ່: ຕົວສະໝອງກາງຂອງແອັບ (State Management ດ້ວຍ Provider) ເຮັດໜ້າທີ່ເກັບລາຍການສິນຄ້າ, ຈັດການຕະກ້າສິນຄ້າ (ເພີ່ມ, ລຸດ, ຄິດໄລ່ຍອດລວມ), ຈັດການລູກຄ້າ/ສະສົມແຕ້ມ, ຈັດການໝວດໝູ່, ບັນທຶກປະຫວັດການຂາຍ ແລະ ກວດສອບສິດ User Role.
+
+5. 🛠️ Services (ລະບົບການເຮັດວຽກພິເສດ)
+        lib/services/receipt_service.dart
+
+        ໜ້າທີ່: ຈັດການກ່ຽວກັບການສະແດງຕົວຢ່າງໃບບິນ (Receipt Preview) ແລະ ລະບົບພິມໃບບິນຂາຍສິນຄ້າໃຫ້ລູກຄ້າ.
+
+6. screens
+    - customer_crud_page.dart
+
+        ໜ້າທີ່: ໜ້າຟອມສຳລັບເພີ່ມ ຫຼື ແກ້ໄຂຂໍ້ມູນລູກຄ້າ / ສະມາຊິກ (ເຊັ່ນ: ຊື່, ເບີໂທລະສັບ, ແລະ ການຈັດການແຕ้มສະສົມ).
+
+        customer_management_screen.dart
+
+        ໜ້າທີ່: ໜ້າຈັດການລາຍຊື່ລູກຄ້າທັງໝົດໃນລະບົບ (ສະແດງລາຍຊື່, ຄົ້ນຫາລູກຄ້າ, ພ້ອມປຸ່ມເພີ່ມ, ແກ້ໄຂ ແລະ ລົບຂໍ້ມູນລູກຄ້າ).
+
+    - login_screen.dart
+
+        ໜ້າທີ່: ໜ້າເຂົ້າສູ່ລະບົບ (Login Screen) ສຳລັບກວດສອບສິດຜູ້ໃຊ້ງານ (Role ເຊັ່ນ Admin ຫຼື Staff) ກ່ອນເຂົ້ານຳໃຊ້ແອັບ.
+
+    - main_dashboard.dart
+
+        ໜ້າທີ່: ໜ້າ POS ຂາຍສິນຄ້າຫຼັກ (ສະແດງໝວດໝູ່, ລາຍການສິນຄ້າ, ຕະກ້າສິນຄ້າ, Pop-up ເລືອກຄວາມຫວານເຄື່ອງດື່ມ ແລະ Pop-up ຊຳລະເງິນ).
+
+    - main_tab_layout.dart
+
+        ໜ້າທີ່: ໜ້າໂຄງສ້າງການຈັດວາງ Tab ຫຼັກຂອງແອັບ (Navigation Layout) ເຮັດໜ້າທີ່ສະຫຼັບໜ້າຈໍຕ่างໆ ຕາມສິດຂອງ User (admin ເຫັນທຸກເມນູ, staff ເຫັນສະເພາະໜ້າ POS).
+
+    - product_crud_page.dart
+
+        ໜ້າທີ່: ໜ້າຟອມສຳລັບເພີ່ມ ຫຼື ແກ້ໄຂຂໍ້ມູນສິນຄ້າ (ຊື່, ລາຄາ, ໝວດໝູ່, ແລະ ປຸ່ມ Switch ເປີດ-ປິດ Pop-up ຄວາມຫວານ).
+
+    - product_management_screen.dart
+
+        ໜ້າທີ່: ໜ້າຈັດການສິນຄ້າຫຼັງບ້ານສຳລັບ Admin (ຄົ້ນຫາສິນຄ້າ, ກັ່ນຕອງຕາມໝວດໝູ່, ຈັດການໝວດໝູ່, ແລະ ຄວບຄຸມລາຍການສິນຄ້າທັງໝົດ).
+
+    - receipt_page.dart
+
+        ໜ້າທີ່: ໜ້າສະແດງຕົວຢ່າງໃບບິນ (Receipt Preview) ແລະ ຈັດການລະບົບພິມໃບບິນຫຼັງຈາກຊຳລະເງິນສຳເລັດ.

@@ -41,7 +41,7 @@ class NavigationDrawerWidget extends StatelessWidget {
               Navigator.pop(context);
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(builder: (context) => const MainDashboard()),
+                MaterialPageRoute(builder: (context) => const CheckoutDialog()),
               );
             },
           ),
