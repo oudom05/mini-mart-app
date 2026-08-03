@@ -1,95 +1,121 @@
+// 📂 lib/widgets/product_line_chart.dart
 import 'package:flutter/material.dart';
-import '../constants/app_colors.dart';
-// ⚠️ ກວດເບິ່ງ path ຂອງ model ທ່ານ: ຖ້າຟາຍ model ຢູ່ນອກ folder ໃຫ້ປ່ຽນ path ໃຫ້ຖືກຕ້ອງ
-import '../models/models.dart'; 
+import 'package:fl_chart/fl_chart.dart';
 
-class ProductCard extends StatelessWidget {
-  final Product product;
-  final VoidCallback onAddToCart;
-
-  const ProductCard({
-    super.key,
-    required this.product,
-    required this.onAddToCart,
-  });
+class ProductLineChartWidget extends StatelessWidget {
+  const ProductLineChartWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      elevation: 2,
-      shadowColor: AppColors.primary.withOpacity(0.08),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.border, width: 0.8),
-      ),
-      child: InkWell(
-        onTap: onAddToCart,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(12.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 1. ຮູບ/ໄອຄອນ ກາເຟ
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryLight.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
+      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'ຍອດຂາຍສິນຄ້າຍ້ອນຫຼັງ (7 ວັນລ່າສຸດ)',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF4A2E2B)),
+            ),
+            const SizedBox(height: 20),
+            
+            // 👈 ໃຊ້ Expanded ເພື່ອໃຫ້ກຣາບເສັ້ນຂະຫຍາຍເຕັມພື້ນທີ່ລຸ່ມ Card ພໍດີ ບໍ່ໃຫ້ເຫຼືອຊ່ອງວ່າງ
+            Expanded(
+              child: LineChart(
+                LineChartData(
+                  gridData: FlGridData(
+                    show: true,
+                    drawVerticalLine: false,
+                    horizontalInterval: 20,
+                    getDrawingHorizontalLine: (value) {
+                      return FlLine(color: Colors.grey.shade200, strokeWidth: 1);
+                    },
                   ),
-                  child: const Icon(
-                    Icons.local_cafe_rounded,
-                    size: 40,
-                    color: AppColors.primary,
+                  titlesData: FlTitlesData(
+                    show: true,
+                    rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 32,
+                        interval: 1,
+                        getTitlesWidget: bottomTitleWidgets,
+                      ),
+                    ),
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        interval: 20,
+                        getTitlesWidget: leftTitleWidgets,
+                        reservedSize: 45,
+                      ),
+                    ),
                   ),
+                  borderData: FlBorderData(
+                    show: true,
+                    border: Border(
+                      bottom: BorderSide(color: Colors.grey.shade300, width: 1),
+                      left: BorderSide(color: Colors.grey.shade300, width: 1),
+                      right: const BorderSide(color: Colors.transparent),
+                      top: const BorderSide(color: Colors.transparent),
+                    ),
+                  ),
+                  minX: 0,
+                  maxX: 6,
+                  minY: 0,
+                  maxY: 100,
+                  lineBarsData: [
+                    LineChartBarData(
+                      spots: const [
+                        FlSpot(0, 30),
+                        FlSpot(1, 45),
+                        FlSpot(2, 35),
+                        FlSpot(3, 60),
+                        FlSpot(4, 75),
+                        FlSpot(5, 65),
+                        FlSpot(6, 90),
+                      ],
+                      isCurved: true,
+                      color: Colors.blueAccent,
+                      barWidth: 3,
+                      isStrokeCapRound: true,
+                      dotData: const FlDotData(show: true),
+                      belowBarData: BarAreaData(
+                        show: true,
+                        color: Colors.blueAccent.withValues(alpha: 0.15),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 10),
-
-              // 2. ຊື່ສິນຄ້າ
-              Text(
-                product.name,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 4),
-
-              // 3. ລາຄາ ແລະ ປຸ່ມເພີ່ມ (+)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    '${product.price} ₭',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primaryLight,
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(
-                      Icons.add,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
+  }
+
+  Widget bottomTitleWidgets(double value, TitleMeta meta) {
+    const style = TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey);
+    Widget text;
+    switch (value.toInt()) {
+      case 0: text = const Text('ຈ.', style: style); break;
+      case 1: text = const Text('ອ.', style: style); break;
+      case 2: text = const Text('ພ.', style: style); break;
+      case 3: text = const Text('ພຖ.', style: style); break;
+      case 4: text = const Text('ສຸ.', style: style); break;
+      case 5: text = const Text('ເສ.', style: style); break;
+      case 6: text = const Text('ອາ.', style: style); break;
+      default: text = const Text('', style: style); break;
+    }
+    return SideTitleWidget(axisSide: meta.axisSide, child: text);
+  }
+
+  Widget leftTitleWidgets(double value, TitleMeta meta) {
+    const style = TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey);
+    return Text('${value.toInt()} ₭', style: style, textAlign: TextAlign.left);
   }
 }

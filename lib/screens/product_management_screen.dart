@@ -18,7 +18,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
 
   // 📌 NOTE: 🔔 ຟັງຊັນສຳລັບສະແດງ SnackBar ແຈ້ງເຕືອນ ( Toast Message )
   void _showSuccessSnackBar(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar(); // ປິດອັນເກົ່າກ່ອນ (ຖ້າມີ)
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar( 
       SnackBar(
         content: Row(
@@ -32,9 +32,9 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
           ],
         ),
         backgroundColor: Colors.green.shade700,
-        behavior: SnackBarBehavior.floating, // ເຮັດໃຫ້ SnackBar ລອຍງາມໆ
+        behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        duration: const Duration(seconds: 2), // ແສດງ 2 ວິນາທີ
+        duration: const Duration(seconds: 2),
       ),
     );
   }
@@ -92,7 +92,6 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                             if (name.isNotEmpty) {
                               provider.addCategory(name);
                               categoryController.clear();
-                              // 🔔 ສະແດງແຈ້ງເຕືອນ
                               _showSuccessSnackBar(context, 'ເພີ່ມໝວດໝູ່ "$name" ສຳເລັດແລ້ວ!');
                             }
                           },
@@ -175,7 +174,6 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                   });
                 }
                 Navigator.pop(dialogContext);
-                // 🔔 ສະແດງແຈ້ງເຕືອນ
                 _showSuccessSnackBar(context, 'ລົບໝວດໝູ່ "$categoryName" ສຳເລັດແລ້ວ!');
               },
               child: const Text('ລົບ', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
@@ -222,7 +220,6 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                 if (newName.isNotEmpty) {
                   provider.editCategory(currentName, newName);
                   Navigator.pop(dialogContext);
-                  // 🔔 ສະແດງແຈ້ງເຕືອນ
                   _showSuccessSnackBar(context, 'ອັບເດດໝວດໝູ່ເປັນ "$newName" ສຳເລັດແລ້ວ!');
                 }
               },
@@ -235,13 +232,11 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
   }
 
   // 📌 NOTE: 📦 Pop-up ຟອມເພີ່ມ / ແກ້ໄຂ ສິນຄ້າ
- // 📌 NOTE: 📦 Pop-up ຟອມເພີ່ມ / ແກ້ໄຂ ສິນຄ້າ
   void showProductForm(BuildContext context, {Product? product}) {
     final provider = Provider.of<MiniMartProvider>(context, listen: false);
     final nameController = TextEditingController(text: product?.name ?? '');
     final priceController = TextEditingController(text: product != null ? product.price.toStringAsFixed(0) : '');
     
-    // ⚙️ ຕົວແປສຳລັບ Switch ຕັ້ງຄ່າ Pop-up ຄວາມຫວານ (ຄ່າເລີ່ມຕົ້ນດຶງຈາກສິນຄ້າເດີມ ຫຼື false)
     bool hasOptions = product?.hasOptions ?? false;
 
     String selectedCat = (product != null && provider.categories.contains(product.category))
@@ -310,7 +305,6 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                       },
                     ),
                     const SizedBox(height: 12),
-                    // ⚙️ ປຸ່ມ Switch ສຳລັບຕັ້ງຄ່າ Pop-up ຄວາມຫວານ
                     Container(
                       decoration: BoxDecoration(
                         border: Border.all(color: Colors.grey.shade400),
@@ -347,7 +341,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                       name: productName,
                       price: double.tryParse(priceController.text) ?? 0,
                       category: selectedCat,
-                      hasOptions: hasOptions, // 👈 ບັນທຶກຄ່າ hasOptions ທີ່ຕັ້ງຄ່າ
+                      hasOptions: hasOptions,
                     );
 
                     if (product == null) {
@@ -396,7 +390,6 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
               onPressed: () {
                 provider.deleteProduct(product.id);
                 Navigator.pop(dialogContext);
-                // 🔔 ສະແດງແຈ້ງເຕືອນ ລົບສິນຄ້າສຳເລັດ
                 _showSuccessSnackBar(context, 'ລົບສິນຄ້າ "${product.name}" ສຳເລັດແລ້ວ!');
               },
               child: const Text('ລົບ', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
@@ -420,216 +413,257 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
         final filterCategories = ['ທັງໝົດ', ...provider.categories];
 
         return Scaffold(
-          floatingActionButton: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FloatingActionButton.extended(
-                heroTag: 'btnCategory',
-                backgroundColor: Colors.blueGrey.shade700,
-                onPressed: () => showCategoryManagerDialog(context),
-                icon: const Icon(Icons.category, color: Colors.white),
-                label: const Text(' ຈັດການໝວດໝູ່', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-              ),
-              const SizedBox(width: 12),
-              FloatingActionButton.extended(
-                heroTag: 'btnProduct',
-                backgroundColor: AppColors.primary,
-                onPressed: () => showProductForm(context),
-                icon: const Icon(Icons.add, color: Colors.white),
-                label: const Text('ເພີ່ມສິນຄ້າໃໝ່', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-              ),
-            ],
-          ),
           body: Column(
             children: [
-              // 🔍 Search Bar
+              // 🔍 ປຸ່ມຈັດການໝວດໝູ່ ແລະ ເພີ່ມສິນຄ້າ (ຍັງຄົງໄວ້ດ້ານເທິງນອກຕາຕະລາງ)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: (val) {
-                    setState(() {
-                      _searchQuery = val;
-                    });
-                  },
-                  decoration: InputDecoration(
-                    hintText: 'ຄົ້ນຫາຊື່ສິນຄ້າ...',
-                    prefixIcon: const Icon(Icons.search, color: AppColors.primary),
-                    suffixIcon: _searchQuery.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear, color: Colors.grey),
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() {
-                                _searchQuery = '';
-                              });
-                            },
-                          )
-                        : null,
-                    filled: true,
-                    fillColor: Colors.grey.shade100,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
+                child: Row(
+                  children: [
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                      onPressed: () => showCategoryManagerDialog(context),
+                      icon: const Icon(Icons.category, color: Colors.white, size: 16),
+                      label: const Text('ຈັດການໝວດໝູ່', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                    ),
+                    const SizedBox(width: 10),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                      onPressed: () => showProductForm(context),
+                      icon: const Icon(Icons.add_shopping_cart, color: Colors.white, size: 16),
+                      label: const Text('ເພີ່ມສິນຄ້າໃໝ່', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                    ),
+                  ],
+                ),
+              ),
+
+              // 📱 ຕາຕະລາງຫຼັກທີ່ຫໍ່ຫຸ້ມດ້ວຍ Container ເພື່ອໃຫ້ເຫັນຂອບ ແລະ ເຕັມຈໍ
+              Expanded(
+                child: Container(
+                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.grey.shade300), // 👈 ເຮັດໃຫ້ເຫັນຂອບຕາຕະລາງ
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.02),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Column(
+                      children: [
+                        // 🏷️ ຫົວຕາຕະລາງ: ເອົາ Filter Chips ທັງ 5 ອັນ ແລະ ຊ່ອງຄົ້ນຫາມາວາງໄວ້ນຳກັນ
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                          color: Colors.grey.shade50,
+                          child: Row(
+                            children: [
+                              // Filter Chips 5 ອັນ
+                              Expanded(
+                                child: SizedBox(
+                                  height: 40,
+                                  child: ListView.builder(
+                                    scrollDirection: Axis.horizontal,
+                                    itemCount: filterCategories.length,
+                                    itemBuilder: (context, index) {
+                                      final cat = filterCategories[index];
+                                      final isSelected = cat == _selectedCategory;
+
+                                      return Padding(
+                                        padding: const EdgeInsets.only(right: 8.0),
+                                        child: FilterChip(
+                                          selected: isSelected,
+                                          label: Text(
+                                            cat,
+                                            style: TextStyle(
+                                              color: isSelected ? Colors.white : Colors.black87,
+                                              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                          selectedColor: AppColors.primary,
+                                          backgroundColor: Colors.white,
+                                          checkmarkColor: Colors.white,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(20),
+                                            side: BorderSide(
+                                              color: isSelected ? AppColors.primary : Colors.grey.shade300,
+                                            ),
+                                          ),
+                                          onSelected: (selected) {
+                                            setState(() {
+                                              _selectedCategory = cat;
+                                            });
+                                          },
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+
+                              // ຊ່ອງຄົ້ນຫາສິນຄ້າຢູ່ຂວາສຸດ
+                              SizedBox(
+                                width: 250,
+                                height: 38,
+                                child: TextField(
+                                  controller: _searchController,
+                                  onChanged: (val) {
+                                    setState(() {
+                                      _searchQuery = val;
+                                    });
+                                  },
+                                  decoration: InputDecoration(
+                                    hintText: 'ຄົ້ນຫາສິນຄ້າ...',
+                                    hintStyle: const TextStyle(fontSize: 12, color: Colors.grey),
+                                    prefixIcon: const Icon(Icons.search, size: 16, color: AppColors.primary),
+                                    suffixIcon: _searchQuery.isNotEmpty
+                                        ? IconButton(
+                                            icon: const Icon(Icons.clear, color: Colors.grey, size: 14),
+                                            onPressed: () {
+                                              _searchController.clear();
+                                              setState(() {
+                                                _searchQuery = '';
+                                              });
+                                            },
+                                          )
+                                        : null,
+                                    filled: true,
+                                    fillColor: Colors.white,
+                                    contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: BorderSide(color: Colors.grey.shade400),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: BorderSide(color: Colors.grey.shade300),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Divider(height: 1, thickness: 1, color: Colors.grey),
+
+                        // 📊 ເນື້ອໃນ DataTable ຍືດເຕັມพื้นที่
+                        Expanded(
+                          child: filteredProducts.isEmpty
+                              ? const Center(
+                                  child: Text(
+                                    'ບໍ່ພົບລາຍການສິນຄ້າ',
+                                    style: TextStyle(color: Colors.grey, fontSize: 16),
+                                  ),
+                                )
+                              : LayoutBuilder(
+                                  builder: (context, constraints) {
+                                    return SingleChildScrollView(
+                                      scrollDirection: Axis.vertical,
+                                      child: SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: ConstrainedBox(
+                                          constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                                          child: DataTable(
+                                            headingRowColor: WidgetStateProperty.all(Colors.grey.shade100),
+                                            border: TableBorder(
+                                              horizontalInside: BorderSide(color: Colors.grey.shade200, width: 1),
+                                            ),
+                                            columns: const [
+                                              DataColumn(label: Text('ຊື່ສິນຄ້າ', style: TextStyle(fontWeight: FontWeight.bold))),
+                                              DataColumn(label: Text('ຄົງເຫຼືອ', style: TextStyle(fontWeight: FontWeight.bold))),
+                                              DataColumn(label: Text('ຕົ້ນທຶນ / ລາຄາ', style: TextStyle(fontWeight: FontWeight.bold))),
+                                              DataColumn(label: Text('ໝວດໝູ່', style: TextStyle(fontWeight: FontWeight.bold))),
+                                              DataColumn(label: Text('ຈັດການ', style: TextStyle(fontWeight: FontWeight.bold))),
+                                            ],
+                                            rows: filteredProducts.map((p) {
+                                              return DataRow(
+                                                cells: [
+                                                  DataCell(
+                                                    Row(
+                                                      children: [
+                                                        Container(
+                                                          width: 36,
+                                                          height: 36,
+                                                          decoration: BoxDecoration(
+                                                            color: AppColors.primary.withValues(alpha: 0.1),
+                                                            borderRadius: BorderRadius.circular(8),
+                                                          ),
+                                                          child: Center(
+                                                            child: Text(
+                                                              p.name.isNotEmpty ? p.name.substring(0, 1) : '?',
+                                                              style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        const SizedBox(width: 10),
+                                                        Text(p.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  const DataCell(Text('-')),
+                                                  DataCell(
+                                                    Text(
+                                                      '${p.price.toStringAsFixed(0)} ₭',
+                                                      style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green),
+                                                    ),
+                                                  ),
+                                                  DataCell(
+                                                    Container(
+                                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                                      decoration: BoxDecoration(
+                                                        color: Colors.grey.shade100,
+                                                        borderRadius: BorderRadius.circular(12),
+                                                        border: Border.all(color: Colors.grey.shade300),
+                                                      ),
+                                                      child: Text(p.category, style: const TextStyle(fontSize: 12)),
+                                                    ),
+                                                  ),
+                                                  DataCell(
+                                                    Row(
+                                                      mainAxisSize: MainAxisSize.min,
+                                                      children: [
+                                                        IconButton(
+                                                          icon: const Icon(Icons.edit_outlined, color: Colors.blue, size: 20),
+                                                          onPressed: () => showProductForm(context, product: p),
+                                                          tooltip: 'ແກ້ໄຂ',
+                                                        ),
+                                                        IconButton(
+                                                          icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+                                                          onPressed: () => deleteProduct(context, p),
+                                                          tooltip: 'ລົບ',
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ],
+                                              );
+                                            }).toList(),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              ),
-
-              // 🏷️ Category Filter Chips
-              SizedBox(
-                height: 48,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: filterCategories.length,
-                  itemBuilder: (context, index) {
-                    final cat = filterCategories[index];
-                    final isSelected = cat == _selectedCategory;
-
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8.0),
-                      child: FilterChip(
-                        selected: isSelected,
-                        label: Text(
-                          cat,
-                          style: TextStyle(
-                            color: isSelected ? Colors.white : Colors.black87,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                          ),
-                        ),
-                        selectedColor: AppColors.primary,
-                        backgroundColor: Colors.grey.shade200,
-                        checkmarkColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        onSelected: (selected) {
-                          setState(() {
-                            _selectedCategory = cat;
-                          });
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ),
-
-              const Divider(height: 16, thickness: 1),
-
-              // 📱 Product Cards List
-              Expanded(
-                child: filteredProducts.isEmpty
-                    ? const Center(
-                        child: Text(
-                          'ບໍ່ພົບລາຍການສິນຄ້າ',
-                          style: TextStyle(color: Colors.grey, fontSize: 16),
-                        ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        itemCount: filteredProducts.length,
-                        itemBuilder: (context, index) {
-                          final p = filteredProducts[index];
-
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.04),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(12.0),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 48,
-                                    height: 48,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primary.withValues(alpha: 0.1),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        p.name.isNotEmpty ? p.name.substring(0, 1) : '?',
-                                        style: const TextStyle(
-                                          color: AppColors.primary,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 18,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 14),
-
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          p.name,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 16,
-                                            color: Colors.black87,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                                          decoration: BoxDecoration(
-                                            color: Colors.grey.shade100,
-                                            borderRadius: BorderRadius.circular(20),
-                                            border: Border.all(color: Colors.grey.shade300),
-                                          ),
-                                          child: Text(
-                                            p.category,
-                                            style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-
-                                  Text(
-                                    '${p.price.toStringAsFixed(0)} ₭',
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.green,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      IconButton(
-                                        icon: const Icon(Icons.edit_outlined, color: Colors.blue),
-                                        onPressed: () => showProductForm(context, product: p),
-                                        tooltip: 'ແກ້ໄຂ',
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-                                        onPressed: () => deleteProduct(context, p),
-                                        tooltip: 'ລົບ',
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
               ),
             ],
           ),

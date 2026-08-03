@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../widgets/category_pie_chart.dart';
+import '../widgets/product_line_chart.dart';
 
 class SalesReportScreen extends StatefulWidget {
   const SalesReportScreen({Key? key}) : super(key: key);
@@ -8,19 +10,28 @@ class SalesReportScreen extends StatefulWidget {
   _SalesReportScreenState createState() => _SalesReportScreenState();
 }
 
-class _SalesReportScreenState extends State<SalesReportScreen> {
+class _SalesReportScreenState extends State<SalesReportScreen> with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+
   late String selectedMonth;
   late List<String> availableMonths;
-  
   String selectedDay = 'all';
   List<String> availableDays = [];
 
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: 3, vsync: this);
+
     availableMonths = _generateLast6Months();
     selectedMonth = availableMonths.first;
     _updateDaysForSelectedMonth();
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
   }
 
   List<String> _generateLast6Months() {
@@ -37,7 +48,6 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
     DateTime parsedMonth = DateFormat('yyyy-MM').parse(selectedMonth);
     int year = parsedMonth.year;
     int month = parsedMonth.month;
-    
     int daysInMonth = DateTime(year, month + 1, 0).day;
 
     availableDays.clear();
@@ -45,7 +55,6 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
       String dayFormatted = '$selectedMonth-${i.toString().padLeft(2, '0')}';
       availableDays.add(dayFormatted);
     }
-    
     selectedDay = 'all';
   }
   
@@ -53,7 +62,6 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
     DateTime parsedDate = DateFormat('yyyy-MM').parse(yyyyMM);
     String monthStr = DateFormat('MM').format(parsedDate);
     String yearStr = DateFormat('yyyy').format(parsedDate);
-    
     if (yyyyMM == availableMonths.first) {
       return 'ເດືອນ $monthStr/$yearStr (ເດືອນປັດຈຸບັນ)';
     }
@@ -63,224 +71,190 @@ class _SalesReportScreenState extends State<SalesReportScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
-      
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ================= ຝັ່ງຊ້າຍ: Control Panel & Summary =================
-            Expanded(
-              flex: 1,
-              child: Container(
-                padding: const EdgeInsets.all(16.0),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'ເລືອກຊ່ວງເວລາ',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF4A2E2B),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    
-                    // 1. Dropdown ເລືອກເດືອນ
-                    DropdownButtonFormField<String>(
-                      value: selectedMonth,
-                      decoration: InputDecoration(
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      ),
-                      items: availableMonths.map((String month) {
-                        return DropdownMenuItem<String>(
-                          value: month,
-                          child: Text(_formatMonthLabel(month)),
-                        );
-                      }).toList(),
-                      onChanged: (String? newValue) {
-                        setState(() {
-                          selectedMonth = newValue!;
-                          _updateDaysForSelectedMonth();
-                        });
-                      },
-                    ),
-                    const SizedBox(height: 16),
+      backgroundColor: const Color(0xFFFFFFFF), 
+      body: Column(
+        children: [
+          // =================================================================
+          // 🔘 ແຖບເລືອກແບບ Animated TabBar ທີ່ເລື່ອນສະມູທເຕັມປຸ່ມ
+          // =================================================================
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            height: 50,
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade200, // ພື້ນຫຼັງແຖບສີເທົາອ່ອນ
+              borderRadius: BorderRadius.circular(30),
+            ),
+            child: TabBar(
+              controller: _tabController,
+              indicatorSize: TabBarIndicatorSize.tab, // ໃຫ້ປຸ່ມສີນ້ຳຕານຍືດເຕັມຂະໜາດຊ່ອງ
+              dividerColor: Colors.transparent, // ປິດເສັ້ນຂີດລຸ່ມມາດຕະຖານ
+              indicator: BoxDecoration(
+                color: const Color(0xFF4A2E2B), // ສີນ້ຳຕານເຂັ້ມ
+                borderRadius: BorderRadius.circular(25),
+              ),
+              labelColor: Colors.white,
+              unselectedLabelColor: Colors.grey.shade700,
+              labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+              unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+              tabs: const [
+                Tab(text: 'ສະຫຼຸບປະຈຳວັນ'),
+                Tab(text: 'ປະຫວັດການຂາຍ'),
+                Tab(text: 'ສິນຄ້າຂາຍດີ'),
+              ],
+            ),
+          ),
 
-                    // 2. Dropdown ເລືອກວັນທີ
-                    const Text(
-                      'ເລືອກວັນທີ (ເຈາະຈົງ)',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF4A2E2B),
-                      ),
+          // =================================================================
+          // 📄 ສ່ວນເນື້ອຫາ TabBarView (ປັດຈໍຊ້າຍ-ຂວາໄດ້ແບບສະມູທ)
+          // =================================================================
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                _buildTab1DailySummary(),
+                _buildTab2TransactionHistory(),
+                _buildTab3TopProducts(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================================
+  // 📊 ຫນ້າ 1: ສະຫຼຸບປະຈຳວັນ & ກຣາບວົງມົມ
+  // =========================================================================
+  Widget _buildTab1DailySummary() {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 1,
+            child: Container(
+              padding: const EdgeInsets.all(20.0),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('ພາບລວມຍອດຂາຍ', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF4A2E2B))),
+                  const SizedBox(height: 16),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: Colors.green.shade50,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.green.shade100),
                     ),
-                    const SizedBox(height: 8),
-                    DropdownButtonFormField<String>(
-                      value: selectedDay,
-                      decoration: InputDecoration(
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      ),
-                      items: [
-                        const DropdownMenuItem<String>(
-                          value: 'all',
-                          child: Text('--- ທັງໝົດເດືອນ ---'),
-                        ),
-                        ...availableDays.map((String day) {
-                          String dayNumber = day.split('-').last;
-                          return DropdownMenuItem<String>(
-                            value: day,
-                            child: Text('ວັນທີ $dayNumber/$selectedMonth'),
-                          );
-                        }).toList(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: const [
+                        Text('ຍອດຂາຍລວມທັງໝົດ', style: TextStyle(fontSize: 13, color: Colors.grey, fontWeight: FontWeight.w500)),
+                        SizedBox(height: 6),
+                        Text('0 ₭', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.green)),
                       ],
-                      onChanged: (String? newValue) {
-                        setState(() {
-                          selectedDay = newValue!;
-                        });
-                      },
                     ),
-
-                    const SizedBox(height: 20),
-                    const Divider(),
-                    const SizedBox(height: 16),
-                    
-                    // Summary Card 1: ຍອດຂາຍລວມ (ຈັດເປັນ Card ຍ່ອຍ)
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF1F8E9), // ສີຂຽວอ่อนສະອາດຕາ
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFC8E6C9)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text(
-                            'ຍອດຂາຍລວມທັງໝົດ',
-                            style: TextStyle(fontSize: 14, color: Color(0xFF33691E), fontWeight: FontWeight.w600),
-                          ),
-                          SizedBox(height: 8),
-                          Text(
-                            '0 ₭',
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF2E7D32),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    
-                    const SizedBox(height: 16),
-
-                    // Summary Card 2: ຈຳນວນບິນທີ່ຂາຍໄດ້ (ຈັດເປັນ Card ຍ່ອຍ)
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE3F2FD), // ສີຟ້າອ່ອນສະອາດຕາ
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFBBDEFB)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text(
-                            'ຈຳນວນບິນທີ່ຂາຍໄດ້',
-                            style: TextStyle(fontSize: 14, color: Color(0xFF0D47A1), fontWeight: FontWeight.w600),
-                          ),
-                          SizedBox(height: 8),
-                          Text(
-                            '0 ບິນ',
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1565C0),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(width: 16),
+          ),
+          const SizedBox(width: 16),
+          const Expanded(flex: 2, child: CategoryPieChartWidget()),
+        ],
+      ),
+    );
+  }
 
-            // ================= ຝັ່ງຂວາ: Transactions Table =================
-            Expanded(
-              flex: 2,
-              child: Container(
-                padding: const EdgeInsets.all(16.0),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      selectedDay == 'all'
-                          ? 'ປະຫວັດການຂາຍແຕ່ລະບິນ (ເດືອນ $selectedMonth)'
-                          : 'ປະຫວັດການຂາຍແຕ່ລະບິນ (ວັນທີ $selectedDay)',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF4A2E2B),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Expanded(
-                      child: Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.receipt_long_outlined, size: 64, color: Colors.grey[400]),
-                            const SizedBox(height: 12),
-                            Text(
-                              'ຍັງບໍ່ມີປະຫວັດການຂາຍໃນຊ່ວງເວລານີ້',
-                              style: TextStyle(fontSize: 16, color: Colors.grey[600]),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+  // =========================================================================
+  // 🧾 ຫນ້າ 2: ປະຫວັດການຂາຍແຕ່ລະບິນ
+  // =========================================================================
+  Widget _buildTab2TransactionHistory() {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 1,
+            child: Container(
+              padding: const EdgeInsets.all(16.0),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))]),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('ເລືອກຊ່ວງເວລາ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF4A2E2B))),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    value: selectedMonth,
+                    decoration: InputDecoration(border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)), contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+                    items: availableMonths.map((String month) {
+                      return DropdownMenuItem<String>(value: month, child: Text(_formatMonthLabel(month)));
+                    }).toList(),
+                    onChanged: (String? newValue) {
+                      setState(() {
+                        selectedMonth = newValue!;
+                        _updateDaysForSelectedMonth();
+                      });
+                    },
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            flex: 2,
+            child: Container(
+              padding: const EdgeInsets.all(16.0),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))]),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('ປະຫວັດການຂາຍແຕ່ລະບິນ ($selectedMonth)', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF4A2E2B))),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================================
+  // 🏆 ຫນ້າ 3: ສິນຄ້າຂາຍດີ
+  // =========================================================================
+  Widget _buildTab3TopProducts() {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 1,
+            child: Container(
+              padding: const EdgeInsets.all(16.0),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))]),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('🏆 5 ອັນດັບສິນຄ້າຂາຍດີ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF4A2E2B))),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          const Expanded(flex: 2, child: ProductLineChartWidget()),
+        ],
       ),
     );
   }

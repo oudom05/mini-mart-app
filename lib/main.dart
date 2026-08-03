@@ -29,6 +29,12 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.brown,
         useMaterial3: true,
+        scaffoldBackgroundColor: const Color(0xFFF5F5F5),
+          dividerTheme: const DividerThemeData(
+            color: Colors.transparent,
+            space: 0,
+            thickness: 0,
+         ),
       ),
       // 💡 2. ໃຊ້ Consumer<AuthProvider> ເຊັກການ Login
       home: Consumer<AuthProvider>(

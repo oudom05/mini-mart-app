@@ -36,7 +36,7 @@ lib/models/models.dart
 
         ໜ້າທີ່: ໜ້າຟອມສຳລັບເພີ່ມ ຫຼື ແກ້ໄຂຂໍ້ມູນລູກຄ້າ / ສະມາຊິກ (ເຊັ່ນ: ຊື່, ເບີໂທລະສັບ, ແລະ ການຈັດການແຕ้มສະສົມ).
 
-        customer_management_screen.dart
+    - customer_management_screen.dart
 
         ໜ້າທີ່: ໜ້າຈັດການລາຍຊື່ລູກຄ້າທັງໝົດໃນລະບົບ (ສະແດງລາຍຊື່, ຄົ້ນຫາລູກຄ້າ, ພ້ອມປຸ່ມເພີ່ມ, ແກ້ໄຂ ແລະ ລົບຂໍ້ມູນລູກຄ້າ).
 
@@ -63,3 +63,24 @@ lib/models/models.dart
     - receipt_page.dart
 
         ໜ້າທີ່: ໜ້າສະແດງຕົວຢ່າງໃບບິນ (Receipt Preview) ແລະ ຈັດການລະບົບພິມໃບບິນຫຼັງຈາກຊຳລະເງິນສຳເລັດ.
+    - sales_report_screen.dart ເ
+        ໜ້າທີ່ເປ: ໜ້າລາຍງານຍອດຂາຍ ແລະ ປະຫວັດການຂາຍ (Sales Report & Transaction History Screen)
+7. widgets
+
+    - category_pie_chart.dart - ສະແດງກຣາບວົງມົມ 
+    - (Pie Chart) ບອກສັດສ່ວນຍອດຂາຍແຍກຕາມໝວດໝູ່ສິນຄ້າ.
+
+    - navigation_drawer.dart - ເປັນແຖບເມນູນຳທາ (Sidebar / Drawer) ຂອງແອັບ.
+
+    - product_card.dart - ສະແດງກ່ອງບັດສິນຄ້າ (Product Card) ສຳລັບສະແດງລາຍການສິນຄ້າຕ່າງໆ.
+
+    - product_line_chart.dart - ສະແດງກຣາບເສັ້ນ (Line Chart) ຕິດຕາມແນວໂນ້ມຍອດຂາຍສິນຄ້າ.
+
+
+
+  github ເພີ່ມໄຟລ໌ໃໝ່ ແລ້ວຕ້ອງການອັບເດດຂຶ້ນ GitHub ໃຫ້ໃຊ້ 3 ຄຳສັ່ງນີ້ເປັນປະຈຳ:
+            git add . (ເລືອກໄຟລ໌ທັງໝົດທີ່ມີການປ່ຽນແປງ)
+
+            git commit -m "ຂໍ້ຄວາມອະທິບາຍ" (ບັນທຶກການປ່ຽນແປງ ພ້ອມຂຽນໝາຍເຫດໄວ້)
+
+            git push (ສົ່ງໂຄດຂຶ້ນໄປ ບົນ GitHub)

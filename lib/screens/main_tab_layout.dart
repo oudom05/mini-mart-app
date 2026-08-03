@@ -5,7 +5,9 @@ import '../providers/auth_provider.dart';
 import 'main_dashboard.dart';
 import 'product_management_screen.dart';
 import 'customer_management_screen.dart';
-import 'sales_report_screen.dart'; // ໃຫ້ກວດເບິ່ງວ່າ path ເປັນຫຍັງ (ເຊັ່ນ '../screens/sales_report_screen.dart')
+import 'sales_report_screen.dart';
+import 'stock_report_screen.dart'; 
+// 💡 
 
 class MainTabLayout extends StatelessWidget {
   const MainTabLayout({super.key});
@@ -18,63 +20,80 @@ class MainTabLayout extends StatelessWidget {
     final bool isAdmin = user?.role.toLowerCase() == 'admin';
 
     // 📋 ກຳນົດ Tabs ແລະ Screens ຕາມສິດຂອງ User
-    // ຖ້າເປັນ Admin ເຫັນ 3 탭 (POS, ຈັດການສິນຄ້າ, ຈັດການລູກຄ້າ)
-    // ຖ້າເປັນ Staff ເຫັນສະເພາະ POS ແລະ ຈັດການລູກຄ້າ (ຫຼື ປັບປ່ຽນຕາມຕ້ອງການ)
+    // ຖ້າເປັນ Admin ເຫັນ 5 Tabs (POS, ຈັດການສິນຄ້າ, ຈັດການລູກຄ້າ, ລາຍງານຍອດຂາຍ, ຈັດການສະຕ໊ອກ)
+    // ຖ້າເປັນ Staff ເຫັນສະເພາະ POS ແລະ ຈັດການລູກຄ້າ
     final List<Widget> tabs = isAdmin
         ? const [
             Tab(
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.point_of_sale_rounded, size: 18),
-                  SizedBox(width: 8),
-                  Text('ໜ້າ POS ຂາຍ'),
+                  Icon(Icons.point_of_sale_rounded, size: 16),
+                  SizedBox(width: 4),
+                  Text('menu'),
                 ],
               ),
             ),
             Tab(
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.inventory_2_rounded, size: 18),
-                  SizedBox(width: 8),
+                  Icon(Icons.inventory_2_rounded, size: 16),
+                  SizedBox(width: 4),
                   Text('ຈັດການສິນຄ້າ'),
                 ],
               ),
             ),
             Tab(
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.people_alt_rounded, size: 18),
-                  SizedBox(width: 8),
-                  Text('ຈັດການລູກຄ້າ'),
+                  Icon(Icons.people_alt_rounded, size: 16),
+                  SizedBox(width: 4),
+                  Text('ຈັດການສະມາຊິກລູກຄ້າ'),
                 ],
               ),
             ),
-            // 📊 ເພີ່ມ Tab ນີ້ເຂົ້າມາໃຫ້ຄົບ 4 ໂຕ
             Tab(
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.bar_chart_rounded, size: 18),
-                  SizedBox(width: 8),
+                  Icon(Icons.bar_chart_rounded, size: 16),
+                  SizedBox(width: 4),
                   Text('ລາຍງານຍອດຂາຍ'),
                 ],
               ),
             ),
+            // 📊 2. ເเพີ່ມ Tab 'ສະຕ໊ອກ' ໃໝ່ເຂົ້າມາໃຫ້ Admin
+            Tab(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.assessment_rounded, size: 16),
+                  SizedBox(width: 4),
+                  Text('ຈັດການສຕ໊ອກ'),
+                ],
+              ),
+            ),
+            
           ]
         : const [
             Tab(
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.point_of_sale_rounded, size: 18),
-                  SizedBox(width: 8),
-                  Text('ໜ້າ POS ຂາຍ'),
+                  Icon(Icons.point_of_sale_rounded, size: 16),
+                  SizedBox(width: 4),
+                  Text('ເມນູ'),
                 ],
               ),
             ),
             Tab(
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.people_alt_rounded, size: 18),
-                  SizedBox(width: 8),
+                  Icon(Icons.people_alt_rounded, size: 16),
+                  SizedBox(width: 4),
                   Text('ຈັດການລູກຄ້າ'),
                 ],
               ),
@@ -87,6 +106,8 @@ class MainTabLayout extends StatelessWidget {
             ProductManagementScreen(),
             CustomerManagementScreen(),
             SalesReportScreen(),
+            StockReportScreen(),
+             // 💡 3. ເພີ່ມ Screen 'ສະຕ໊ອກ' ເຂົ້າໄປໃຫ້ກົງກັນກັບ Tab
           ]
         : const [
             MainDashboard(),
@@ -102,7 +123,7 @@ class MainTabLayout extends StatelessWidget {
             // 🔝 Custom Header ດີໄຊໃຫມ່
             Container(
               decoration: BoxDecoration(
-                color: AppColors.primary,
+                color: const Color.fromARGB(255, 81, 48, 46),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.15),
@@ -228,7 +249,7 @@ class MainTabLayout extends StatelessWidget {
                     ),
                     padding: const EdgeInsets.all(3),
                     child: TabBar(
-                      isScrollable: false, // 👈 1. ປ່ຽນຈາກ true ເປັນ false
+                      isScrollable: false,
                       tabAlignment: TabAlignment.fill,
                       dividerColor: Colors.transparent,
                       indicatorSize: TabBarIndicatorSize.tab,
@@ -247,11 +268,11 @@ class MainTabLayout extends StatelessWidget {
                       unselectedLabelColor: Colors.white70,
                       labelStyle: const TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: 13,
+                        fontSize: 12,
                       ),
                       unselectedLabelStyle: const TextStyle(
                         fontWeight: FontWeight.normal,
-                        fontSize: 13,
+                        fontSize: 12,
                       ),
                       tabs: tabs, // 👈 ໂຫລດລາຍຊື່ Tab ຕາມສິດ
                     ),
@@ -263,7 +284,7 @@ class MainTabLayout extends StatelessWidget {
             // 📱 ສ່ວນສະແດງເນື້ອຫາ (TabBarView)
             Expanded(
               child: TabBarView(
-                children: screens, // 👈 ໂຫລດໜ້າຈໍຕາມສິດ
+                children: screens, // 👈 ໂຫລດໜ້າຈໍຕາມສິດ (ລວມ StockReportScreen ແລ້ວ)
               ),
             ),
           ],

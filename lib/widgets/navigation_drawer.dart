@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import '../screens/main_dashboard.dart'; // 💡 Import หน้าร้าน POS เพิ่มเข้ามา
+import '../screens/main_dashboard.dart'; 
 import '../screens/product_crud_page.dart';
 import '../screens/customer_crud_page.dart';
 import '../screens/product_management_screen.dart';
+import '../screens/stock_report_screen.dart';
+import '../screens/stock_in_screen.dart'; // 💡 1. Import ໜ້າ Stock ທີ່ເຮົາສ້າງໃຫມ່ເຂົ້າມາ
 
 class NavigationDrawerWidget extends StatelessWidget {
   const NavigationDrawerWidget({Key? key}) : super(key: key);
@@ -33,7 +35,7 @@ class NavigationDrawerWidget extends StatelessWidget {
             ),
           ),
 
-          // 🛒 1. เมนู หน้า POS ขาย (Dashboard หลัก)
+          // 🛒 1. ເມນູ ໜ້າ POS ຂາຍ (Dashboard หลัก)
           ListTile(
             leading: const Icon(Icons.point_of_sale, color: Colors.blueGrey),
             title: const Text("ໜ້າ POS ຂາຍ"),
@@ -46,7 +48,7 @@ class NavigationDrawerWidget extends StatelessWidget {
             },
           ),
 
-          // 📦 2. เมนู จัดการสินค้า
+          // 📦 2. ເມນູ ຈັດການສິນຄ້າ
           ListTile(
             leading: const Icon(Icons.inventory_2_outlined, color: Colors.blueGrey),
             title: const Text('ຈັດການສິນຄ້າ'),
@@ -59,9 +61,26 @@ class NavigationDrawerWidget extends StatelessWidget {
             },
           ),
 
-          const Divider(), // เส้นแบ่งกลุ่มเมนู
+          // 📊 3. ເມນູ ຈັດການສະຕ໊ອກ ແລະ ລາຍງານ (ທີ່ເພີ່ມໃໝ່)
+          // 📊 3. ເມນູ ຈັດການສະຕ໊ອກ ແລະ ລາຍງານ
+          ListTile(
+            leading: const Icon(Icons.assessment, color: Colors.blueGrey),
+            title: const Text('ລາຍງານ ແລະ ຈັດການສະຕ໊ອກ'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const StockReportScreen()),
+              );
+            },
+          ),
 
-          // 📝 3. ฟอมสินค้า
+          // 📥 3.1 ເມນູ ນຳເຂົ້າສິນຄ້າ (ເພີ່ມໃໝ່ຢູ່ບ່ອນນີ້)
+         
+
+          const Divider(), // ເສັ້ນແບ່ງກຸ່ມເມນູ
+
+          // 📝 4. ຟອມສິນຄ້າ
           ListTile(
             leading: const Icon(Icons.inventory, color: Colors.blueGrey),
             title: const Text("ຈັດການຟອມສິນຄ້າ (Product Form)"),
@@ -74,7 +93,7 @@ class NavigationDrawerWidget extends StatelessWidget {
             },
           ),
 
-          // 👥 4. ฟอมลูกค้า
+          // 👥 5. ຟອມລູກຄ້າ
           ListTile(
             leading: const Icon(Icons.people, color: Colors.blueGrey),
             title: const Text("ຈັດການຟອມລູກຄ້າ (Customer Form)"),
